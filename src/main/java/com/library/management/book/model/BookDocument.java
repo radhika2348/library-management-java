@@ -35,10 +35,15 @@ public class BookDocument {
     @LastModifiedDate
     private Instant updatedAt;
 
+    
+   
+
     public String getId() {
         return id;
     }
-
+ // @ManyToOne(cascade = CascadeType.ALL)
+    // @JoinColumn(name = "id")
+    // private authors author;
     public void setId(String id) {
         this.id = id;
     }

@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -37,7 +38,7 @@ public class AuthorServiceTest {
 
     @Mock
     private AuthorRepository authorRepository;
-
+    @Mock
     private BookRepository bookRepository;
 
     private AuthorService authorService;
@@ -53,11 +54,6 @@ public class AuthorServiceTest {
 
     @Test
     void registerStoreAuthorWithNormalizedName() {
-        RegisterAuthorRequest request = new RegisterAuthorRequest(
-                "Alexa",
-                "Password1",
-                2005,
-                "Italian");
 
         when(authorRepository.existsByNameIgnoreCase("alexa")).thenReturn(false);
         when(authorRepository.save(any(AuthorDocument.class))).thenAnswer(invocation -> {
@@ -94,18 +90,12 @@ public class AuthorServiceTest {
 
     @Test
     void viewAuthorProfile() {
-        RegisterAuthorRequest request = new RegisterAuthorRequest(
-                "Alexa",
-                "Password1",
-                2005,
-                "Italian");
 
         when(authorRepository.existsByNameIgnoreCase("alexa")).thenReturn(false);
         when(authorRepository.save(any(AuthorDocument.class))).thenAnswer(invocation -> {
             AuthorDocument document = invocation.getArgument(0);
             document.setID("author-1");
             return document;
-
         });
 
         authorService.register(request);
@@ -134,11 +124,6 @@ public class AuthorServiceTest {
 
     @Test
     void searchAuthorNameIfMatchesReturnsAuthorDetails() {
-        RegisterAuthorRequest request = new RegisterAuthorRequest(
-                "Alexa",
-                "Password1",
-                2005,
-                "Italian");
 
         when(authorRepository.existsByNameIgnoreCase("alexa")).thenReturn(false);
         when(authorRepository.save(any(AuthorDocument.class))).thenAnswer(invocation -> {
@@ -179,11 +164,6 @@ public class AuthorServiceTest {
 
     @Test
     void checkAuthorDeleted() {
-        RegisterAuthorRequest request = new RegisterAuthorRequest(
-                "Alexa",
-                "Password1",
-                2005,
-                "Italian");
 
         when(authorRepository.existsByNameIgnoreCase("alexa")).thenReturn(false);
         when(authorRepository.save(any(AuthorDocument.class))).thenAnswer(invocation -> {
@@ -201,17 +181,16 @@ public class AuthorServiceTest {
 
         assertThat(saved.getName()).isEqualTo("alexa");
         assertThat(saved.getId()).isEqualTo("author-1");
-
         assertThat(saved.getBiography()).isEqualTo("Password1");
         assertThat(saved.getYearOfBirth()).isEqualTo(2005);
         assertThat(saved.getNationality()).isEqualTo("Italian");
         assertThat(response.name()).isEqualTo("alexa");
 
-        authorService.remove("author-1");
+        when(authorRepository.findById("author-1")).thenReturn(Optional.of(saved));
 
-        assertThat(saved.getName()).isEqualTo(null);
-        assertThat(saved.getBiography()).isEqualTo(null);
-        assertThat(saved.getNationality()).isEqualTo(null);
+        String result = authorService.remove("author-1");
+
+        assertEquals("Author with ID author-1 deleted successfully!", result);
 
     }
 
@@ -222,4 +201,10 @@ public class AuthorServiceTest {
         assertThatThrownBy(() -> authorService.remove("101"))
                 .isInstanceOf(ResourceNotFoundException.class);
     }
+
+    RegisterAuthorRequest request = new RegisterAuthorRequest(
+            "Alexa",
+            "Password1",
+            2005,
+            "Italian");
 }

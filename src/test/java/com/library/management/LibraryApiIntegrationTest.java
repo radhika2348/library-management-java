@@ -149,8 +149,8 @@ class LibraryApiIntegrationTest extends MongoTestcontainersConfig {
               "authorName": "Updated Author",
               "isbn": "9780596009205",
               "description": "Updated by integration test",
-              "publicationYear": 2021,
-              "totalCopies": 6,
+              "publicationYear": "2021",
+              "totalCopies": "6",
               "availableCopies": 5
             }
             """))

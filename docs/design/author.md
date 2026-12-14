@@ -31,8 +31,6 @@ The library keeps an author and can find that same author later.
 
 ### `POST /api/v1/authors`
 
-Returns a bearer token.
-
 - `201` with author payload
 - `400` validation errors
 - `409` duplicate author name
@@ -164,3 +162,4 @@ curl -s -X PATCH http://localhost:8080/api/v1/books/{id} \
   -H 'Content-Type: application/json' \
   -d '{"authorName":"alexa"}'
 ```
+

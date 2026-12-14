@@ -39,7 +39,6 @@ public class AuthorService {
 
         if (authorRepository.existsByNameIgnoreCase(normalizedName)) {
             throw new ConflictException("Author already registered");
-
         }
 
         AuthorDocument author = new AuthorDocument();
@@ -69,6 +68,7 @@ public class AuthorService {
     }
 
     public String remove(String authorId) {
+
         AuthorDocument doc = authorRepository.findById(authorId)
                 .orElseThrow(() -> new ResourceNotFoundException("Author not found: " + authorId));
 

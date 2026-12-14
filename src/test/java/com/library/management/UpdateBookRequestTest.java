@@ -30,7 +30,7 @@ public class UpdateBookRequestTest {
 
     private static Validator validator;
 
-    private BookMapper bookMapper;
+  
 
     @BeforeEach
     void setUp() {

@@ -101,15 +101,6 @@ class BookServiceTest {
         existing.setId("book-1");
         existing.setIsbn("9780134685991");
 
-        UpdateBookRequest request = new UpdateBookRequest(
-                "Title",
-                "Author",
-                "9780596009205",
-                "Desc",
-                2020,
-                2,
-                3);
-
         when(bookRepository.findById("book-1")).thenReturn(Optional.of(existing));
         when(bookRepository.existsByIsbnAndIdNot("9780596009205", "book-1")).thenReturn(false);
 
@@ -159,20 +150,14 @@ class BookServiceTest {
     @Test
     void testTieBooksToAuthors() {
 
-        UpdateBookRequest request = new UpdateBookRequest(
-                "Title",
-                "Alexa",
-                "9780596009205",
-                "Desc",
-                2020,
-                5,
-                4);
+        
         when(bookRepository.save(any(BookDocument.class))).thenAnswer(invocation -> {
             BookDocument document = invocation.getArgument(0);
             document.setId("book-1");
             return document;
 
         });
+        when(authorRepository.existsByNameIgnoreCase("alexa")).thenReturn(true);
 
         BookResponse response = bookService.register(request);
 
@@ -180,31 +165,24 @@ class BookServiceTest {
         verify(bookRepository).save(captor.capture());
         BookDocument saved = captor.getValue();
         when(bookRepository.findById("book-1")).thenReturn(Optional.of(saved));
-        when(authorRepository.existsByNameIgnoreCase("alexar")).thenReturn(true);
 
         assertThat(response.authorName()).isEqualTo("Alexa");
         assertThat(response.id()).isEqualTo("book-1");
 
         assertThat(saved.getId()).isEqualTo("book-1");
+        when(authorRepository.existsByNameIgnoreCase("alexar")).thenReturn(true);
 
         TieBooksToAuthorsRequest r = new TieBooksToAuthorsRequest("AlexaR");
+
         bookService.tieBooksToAuthors("book-1", r);
 
         assertThat(saved.getAuthorName()).isEqualTo("AlexaR");
-
     }
 
     @Test
     void registerBook() {
 
-        UpdateBookRequest request = new UpdateBookRequest(
-                "Title",
-                "Alexa",
-                "9780596009205",
-                "Desc",
-                2020,
-                5,
-                4);
+
         when(authorRepository.existsByNameIgnoreCase("alexa")).thenReturn(true);
 
         when(bookRepository.existsByIsbn("9780596009205")).thenReturn(false);
@@ -237,6 +215,8 @@ class BookServiceTest {
     void registerRejectsDuplicateIsbn() {
 
         when(bookRepository.existsByIsbn("9780596009205")).thenReturn(true);
+        when(authorRepository.existsByNameIgnoreCase("author")).thenReturn(true);
+
 
         assertThatThrownBy(() -> bookService.register(sampleRequest()))
                 .isInstanceOf(ConflictException.class)
@@ -246,14 +226,7 @@ class BookServiceTest {
     @Test
     void registerFailsWhenAvailableCopiesExceedsTotalCopies() {
 
-        UpdateBookRequest request = new UpdateBookRequest(
-                "Title",
-                "Alexa",
-                "9780596009205",
-                "Desc",
-                2020,
-                2,
-                3);
+   
 
         when(authorRepository.existsByNameIgnoreCase("alexa")).thenReturn(true);
         when(bookRepository.existsByIsbn("9780596009205")).thenReturn(false);
@@ -270,5 +243,14 @@ class BookServiceTest {
         assertThatThrownBy(() -> bookService.register(sampleRequest()))
                 .isInstanceOf(ResourceNotFoundException.class);
     }
+
+    UpdateBookRequest request = new UpdateBookRequest(
+        "Title",
+        "Alexa",
+        "9780596009205",
+        "Desc",
+        2020,
+        2,
+        3);
 
 }
