@@ -54,7 +54,7 @@ public class BookService {
 
     private String normalizeIsbn(String isbn) {
         return isbn.replace("-", "").trim().toUpperCase();
-    }    
+    }
 
     private String normalizeName(String name) {
         return name.trim().toLowerCase(Locale.ROOT);
@@ -76,14 +76,11 @@ public class BookService {
         if (request.availableCopies() > request.totalCopies()) {
             throw new BadRequestException("Available copies cannot exceed total copies");
         }
-        //AuthorDocument author=authorRepository.findByNameIgnoreCase(normalizedName).orElseThrow(() -> new ResourceNotFoundException("Author not found: " + normalizedName));
-        
 
         BookDocument book = new BookDocument();
 
         book.setTitle(request.title().trim());
         book.setAuthorName(request.authorName().trim());
-        //book.setAuthorID(author.getId());
         book.setIsbn(normalizedIsbn);
         book.setDescription(request.description() == null ? null : request.description().trim());
         book.setPublicationYear(request.publicationYear());
