@@ -1,5 +1,7 @@
 package com.library.management.author.repository;
 
+import java.util.Optional;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.repository.MongoRepository;
@@ -12,4 +14,5 @@ public interface AuthorRepository extends MongoRepository<AuthorDocument, String
     boolean existsByNameIgnoreCaseAndIdNot(String name,String id);
     boolean existsByIdIgnoreCase(String id);
     boolean existsByNameIgnoreCase(String name);
+    Optional <AuthorDocument> findByNameIgnoreCase(String name);
 }
