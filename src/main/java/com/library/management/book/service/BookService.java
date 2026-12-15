@@ -4,7 +4,6 @@ import java.util.Locale;
 
 import org.springframework.stereotype.Service;
 
-import com.library.management.author.model.AuthorDocument;
 import com.library.management.author.repository.AuthorRepository;
 import com.library.management.book.dto.BookResponse;
 import com.library.management.book.dto.UpdateBookRequest;
@@ -66,6 +65,10 @@ public class BookService {
         String normalizedIsbn = normalizeIsbn(request.isbn());
         String normalizedName = normalizeName(request.authorName());
 
+        if (authorRepository.existsByNameIgnoreCase(normalizedName) == false) {
+            throw new ResourceNotFoundException("AuthorName not found: " + normalizedName);
+        }
+
         if (bookRepository.existsByIsbn(normalizedIsbn)) {
             throw new ConflictException("ISBN is already assigned to another book");
         }
@@ -73,14 +76,14 @@ public class BookService {
         if (request.availableCopies() > request.totalCopies()) {
             throw new BadRequestException("Available copies cannot exceed total copies");
         }
-        AuthorDocument author=authorRepository.findByNameIgnoreCase(normalizedName).orElseThrow(() -> new ResourceNotFoundException("Author not found: " + normalizedName));
+        //AuthorDocument author=authorRepository.findByNameIgnoreCase(normalizedName).orElseThrow(() -> new ResourceNotFoundException("Author not found: " + normalizedName));
         
 
         BookDocument book = new BookDocument();
 
         book.setTitle(request.title().trim());
         book.setAuthorName(request.authorName().trim());
-        book.setAuthorID(author.getId());
+        //book.setAuthorID(author.getId());
         book.setIsbn(normalizedIsbn);
         book.setDescription(request.description() == null ? null : request.description().trim());
         book.setPublicationYear(request.publicationYear());

@@ -146,6 +146,15 @@ class BookServiceTest {
             return document;
         });
 
+        UpdateBookRequest request = new UpdateBookRequest(
+            "Title",
+            "Alexa",
+            "9780596009205",
+            "Desc",
+            2020,
+            5,
+            1);
+
         BookResponse response = bookService.register(request);
 
         ArgumentCaptor<BookDocument> captor = ArgumentCaptor.forClass(BookDocument.class);
@@ -156,12 +165,12 @@ class BookServiceTest {
         assertThat(saved.getAuthorName()).isEqualTo("Alexa");
         assertThat(saved.getIsbn()).isEqualTo("9780596009205");
         assertThat(saved.getTotalCopies()).isEqualTo(5);
-        assertThat(saved.getAvailableCopies()).isEqualTo(4);
+        assertThat(saved.getAvailableCopies()).isEqualTo(1);
         assertThat(response.title()).isEqualTo("Title");
         assertThat(response.authorName()).isEqualTo("Alexa");
         assertThat(response.isbn()).isEqualTo("9780596009205");
         assertThat(response.totalCopies()).isEqualTo(5);
-        assertThat(response.availableCopies()).isEqualTo(4);
+        assertThat(response.availableCopies()).isEqualTo(1);
     }
 
     @Test
